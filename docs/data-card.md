@@ -2,7 +2,7 @@
 
 **Source.** Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894. The dataset readme asks users to cite Fanaee-T, H. and Gama, J. (2013), "Event labeling combining ensemble detectors and background knowledge", Progress in Artificial Intelligence, https://doi.org/10.1007/s13748-013-0040-3.
 
-**Licence.** CC BY 4.0 (as stated on the UCI page). This repository does not redistribute the files: `bikeshare-forecast fetch` downloads them from UCI. The committed artefacts (`artefacts/`) are forecasts and summaries derived from the data.
+**Licence.** CC BY 4.0 (as stated on the UCI page). This repository does not redistribute the archive: `bikeshare-forecast fetch` downloads it from UCI. The committed artefacts are derived from the data and include an extract of it: `artefacts/forecasts.csv` repeats the observed daily `cnt` for the 364 backtest days next to each forecast, and `artefacts/summary.json` repeats the counts of the last 12 weeks and yearly totals. That extract is shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with the attribution above; the changes are aggregation and the added forecast columns.
 
 **Pinned archive.** `https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip`, sha256 `b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401`, 279,992 bytes. A download with any other checksum is rejected and not kept.
 

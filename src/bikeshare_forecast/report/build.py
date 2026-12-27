@@ -42,8 +42,9 @@ def facts(s: Summary) -> dict[str, str]:
             f"Actual rentals fell below P10 on {below} of {len(week)} days and above the "
             f"plan on {short}."
             + (
-                " A week this far outside the band is one a planner should override by "
-                "hand; the model has seen only one earlier year of the same dates."
+                " Looking back, this week fell far outside the band; the model has seen "
+                "only one earlier year of the same dates. Whether an advance holiday "
+                "adjustment would help is not tested here."
                 if below > len(week) / 2
                 else ""
             )

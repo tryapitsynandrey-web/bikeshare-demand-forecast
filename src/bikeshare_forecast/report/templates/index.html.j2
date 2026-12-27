@@ -107,7 +107,7 @@
       </tbody>
     </table>
   </div>
-  <p class="note">The hindsight benchmark feeds the model each day's observed weather, which no planner has a week ahead. It shows how much of the error is weather, not a target to beat.</p>
+  <p class="note">The hindsight benchmark feeds the model each day's observed weather, which no planner has a week ahead. It is a retrospective comparison of what the same model does with that information, not a target to beat.</p>
 </section>
 
 <section class="panel" aria-labelledby="int-h">
@@ -128,7 +128,7 @@
       </ul>
     </figcaption>
   </figure>
-  <p class="note" id="cap3">Share of days inside the P10-P90 interval, by forecast day. Calibrated intervals start after {{ s.manifest.conformal_warmup }} weeks of residuals.</p>
+  <p class="note" id="cap3">Share of days inside the P10-P90 interval, by forecast day, raw and calibrated on the same days: every week after the first {{ s.manifest.conformal_warmup }}, which only provide residuals.</p>
   <div class="table-wrap">
     <table aria-describedby="cap3">
       <thead><tr><th scope="col">Day</th><th scope="col" class="num">Raw</th><th scope="col" class="num">Calibrated</th><th scope="col" class="num">Days</th></tr></thead>
@@ -178,7 +178,7 @@
     <li><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">UCI Bike Sharing</a> (Fanaee-T, 2013), CC BY 4.0: {{ s.audit.days }} days from {{ s.audit.first_day }} to {{ s.audit.last_day }}, built from Capital Bikeshare trip data for Washington DC. Pinned by sha256.</li>
     <li>Every daily total equals the sum of its hourly rows ({{ s.audit.days_matching_hourly_sum }} of {{ s.audit.days }} days). {{ s.audit.missing_hours }} hours are absent across {{ s.audit.days_with_missing_hours }} days; they are counted, not filled.</li>
     <li>Disrupted days (at least {{ s.manifest.disrupted_min_missing_hours }} hours missing): {% for d, n in s.audit.disrupted_days.items() %}{{ d }} ({{ n }} h){% if not loop.last %}, {% endif %}{% endfor %}. They stay in the backtest; the accuracy table also shows error without them.</li>
-    <li>The season codes in the data follow calendar quarters starting in winter (January is 1, July is 3), not the "1 = spring" in the dataset readme.</li>
+    <li>The season codes in the data run winter, spring, summer, fall, changing around the solstices and equinoxes (January is 1, July is 3), not the "1 = spring" in the dataset readme.</li>
     <li>Rentals: {% for y, n in s.audit.rentals_by_year.items() %}{{ y }} {{ n|num }}{% if not loop.last %}, {% endif %}{% endfor %}. The model predicts each day as a ratio to the median of the 28 days before the plan, so it does not have to extrapolate that growth.</li>
   </ul>
 </section>
@@ -195,7 +195,7 @@
 </section>
 
 <footer class="manifest">
-  <p>Generated from <code>artefacts/summary.json</code>: {{ s.manifest.folds }} cutoffs from {{ s.manifest.first_cutoff }} to {{ s.manifest.last_cutoff }}, dataset sha256 <code>{{ s.manifest.dataset_sha256[:12] }}</code>. Data: Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894, licensed CC BY 4.0; transformed into weekly forecasts by this project.</p>
+  <p>Generated from <code>artefacts/summary.json</code>: {{ s.manifest.folds }} cutoffs from {{ s.manifest.first_cutoff }} to {{ s.manifest.last_cutoff }}, dataset sha256 <code>{{ s.manifest.dataset_sha256[:12] }}</code>. Data: Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; observed counts shown here are an extract of it, combined with forecasts made by this project.</p>
 </footer>
 </main>
 </body>

@@ -34,7 +34,7 @@ def test_facts_follow_the_artefact_not_fixed_text(summary: Summary) -> None:
     worse = summary.model_copy(update={"horizons": horizons})
     assert "beats both baselines on 0 of 7" in build.facts(worse)["accuracy"]
     assert (
-        "override by hand"
+        "Looking back"
         not in build.facts(
             summary.model_copy(
                 update={
