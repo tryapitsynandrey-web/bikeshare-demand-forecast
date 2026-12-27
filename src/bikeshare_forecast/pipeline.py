@@ -102,7 +102,7 @@ def horizons(f: pd.DataFrame) -> list[Horizon]:
                 mae_weekday_mean4=r((g["weekday_mean4"] - g["y"]).abs().mean()),
                 mae_model=r((g["q50"] - g["y"]).abs().mean()),
                 mase_model=r(((g["q50"] - g["y"]).abs() / g["scale"]).mean(), 3),
-                coverage_raw=r(covered(conf, "q10", "q90").mean(), 3),
+                coverage_raw=r(covered(conf, "q10", "q90").mean(), 3) if len(conf) else None,
                 coverage_conformal=(
                     r(covered(conf, "conformal_lo", "conformal_hi").mean(), 3)
                     if len(conf)
@@ -214,9 +214,15 @@ def run(archive: Path) -> tuple[Summary, pd.DataFrame]:
             ),
             method(f, "model", "Gradient boosting, median (P50)", "q50", True),
             method(
-                f, "model_mean_level", "Same model, level = 28-day mean", "q50_mean_level", False
+                f,
+                "model_mean_level",
+                "P50 model alone, level = 28-day mean",
+                "q50_mean_level",
+                False,
             ),
-            method(f, "weather", "Hindsight benchmark: + observed weather", "q50_weather", False),
+            method(
+                f, "weather", "Hindsight: P50 model alone + observed weather", "q50_weather", False
+            ),
         ],
         horizons=horizons(f),
         intervals=intervals(f, main.crossed_rows),

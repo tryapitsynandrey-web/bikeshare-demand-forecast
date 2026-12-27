@@ -52,7 +52,7 @@ class Horizon(Frozen):
     mae_weekday_mean4: float
     mae_model: float
     mase_model: float
-    coverage_raw: float
+    coverage_raw: float | None
     coverage_conformal: float | None
     conformal_n: int
 
