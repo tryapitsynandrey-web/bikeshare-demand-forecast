@@ -23,7 +23,7 @@ Rentals are observed usage, not demand: when stations ran empty, the riders who 
 
 The median forecast is off by 862 rentals a day on average, 8% less than the better baseline (mean of the same weekday, last 4 weeks, 937). It beats both baselines on 7 of 7 forecast days.
 
-Raw P10-P90 intervals held 67% of actual days against a nominal 80%. Widening them with residuals from earlier weeks gave 84% on the 294 days where enough history existed (raw intervals: 70% on the same days), at 3,429 rentals wide instead of 2,301.
+Raw P10-P90 intervals held 67% of actual days against a nominal 80%. Widening them with residuals from earlier weeks gave 81% on the 294 days where enough history existed (raw intervals: 70% on the same days), at 3,128 rentals wide instead of 2,301.
 
 | Cost ratio (short : idle) | Plan at | Quantile plan | Median plan | Seasonal-naive plan | Saving vs median |
 |---|---|---|---|---|---|

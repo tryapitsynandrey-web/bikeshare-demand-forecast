@@ -110,3 +110,11 @@ def test_two_runs_give_identical_forecasts(weekly_day: pd.DataFrame) -> None:
     a = backtest.run(weekly_day, rows, folds, features.feature_columns(), (0.1, 0.5, 0.9))
     b = backtest.run(weekly_day, rows, folds, features.feature_columns(), (0.1, 0.5, 0.9))
     pd.testing.assert_frame_equal(a.forecasts, b.forecasts)
+
+
+def test_conformal_offset_takes_the_exact_rank() -> None:
+    # ten scores 1..10 at 80%: k = ceil(11 * 0.8) = 9, so the 9th smallest
+    assert backtest.conformal_offset(np.arange(1.0, 11.0), 0.8) == 9.0
+    # 24 scores: k = ceil(25 * 0.8) = 20, despite 25 * 0.8 not being exact in floating point
+    assert backtest.conformal_offset(np.arange(1.0, 25.0), 0.8) == 20.0
+    assert backtest.conformal_offset(np.arange(1.0, 4.0), 0.8) == 3.0  # capped at the largest

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -58,7 +59,10 @@ def run(
 
 
 def add_conformal(forecasts: pd.DataFrame, lo: float = 0.1, hi: float = 0.9) -> pd.DataFrame:
-    """Widen [lo, hi] per horizon with residuals from earlier folds only (split CQR).
+    """Widen [lo, hi] per horizon with out-of-sample scores from earlier folds only.
+
+    Conformalised quantile regression scores, calibrated on a rolling origin: each
+    earlier fold had its own refitted models, so this is not a single split.
 
     Score = max(q_lo - y, y - q_hi). The offset for a fold uses scores of strictly
     earlier cutoffs at the same horizon; with fewer than CONFORMAL_WARMUP of them the
@@ -70,19 +74,24 @@ def add_conformal(forecasts: pd.DataFrame, lo: float = 0.1, hi: float = 0.9) -> 
     y = out["y"].to_numpy(dtype=float)
     score = np.maximum(out[ql].to_numpy(dtype=float) - y, y - out[qh].to_numpy(dtype=float))
     offsets = np.full(len(out), np.nan)
-    alpha = 1 - (hi - lo)
+    coverage = round(hi - lo, 9)
     for h in HORIZONS:
         idx = np.flatnonzero(out["h"].to_numpy() == h)
         for k, i in enumerate(idx):
             past = score[idx[:k]]
             if len(past) < CONFORMAL_WARMUP:
                 continue
-            n = len(past)
-            level = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
-            offsets[i] = float(np.quantile(past, level, method="higher"))
+            offsets[i] = conformal_offset(past, coverage)
     out["conformal_lo"] = np.maximum(out[ql] - offsets, 0.0)
     out["conformal_hi"] = out[qh] + offsets
     return out
+
+
+def conformal_offset(scores: np.ndarray, coverage: float) -> float:
+    """The k-th smallest score, k = ceil((n + 1) * coverage), capped at the largest."""
+    n = len(scores)
+    k = min(n, math.ceil(round((n + 1) * coverage, 9)))
+    return float(np.sort(scores)[k - 1])
 
 
 def pinball(actual: ArrayLike, forecast: ArrayLike, tau: float) -> float:

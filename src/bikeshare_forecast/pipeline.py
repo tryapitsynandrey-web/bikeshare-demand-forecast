@@ -102,7 +102,7 @@ def horizons(f: pd.DataFrame) -> list[Horizon]:
                 mae_weekday_mean4=r((g["weekday_mean4"] - g["y"]).abs().mean()),
                 mae_model=r((g["q50"] - g["y"]).abs().mean()),
                 mase_model=r(((g["q50"] - g["y"]).abs() / g["scale"]).mean(), 3),
-                coverage_raw=r(covered(g, "q10", "q90").mean(), 3),
+                coverage_raw=r(covered(conf, "q10", "q90").mean(), 3),
                 coverage_conformal=(
                     r(covered(conf, "conformal_lo", "conformal_hi").mean(), 3)
                     if len(conf)

@@ -144,8 +144,8 @@
       "mae_weekday_mean4": 1082.8,
       "mae_model": 1043.5,
       "mase_model": 1.25,
-      "coverage_raw": 0.577,
-      "coverage_conformal": 0.81,
+      "coverage_raw": 0.619,
+      "coverage_conformal": 0.786,
       "conformal_n": 42
     },
     {
@@ -155,7 +155,7 @@
       "mae_weekday_mean4": 972.7,
       "mae_model": 857.4,
       "mase_model": 1.018,
-      "coverage_raw": 0.654,
+      "coverage_raw": 0.667,
       "coverage_conformal": 0.786,
       "conformal_n": 42
     },
@@ -166,7 +166,7 @@
       "mae_weekday_mean4": 901.1,
       "mae_model": 815.4,
       "mase_model": 0.964,
-      "coverage_raw": 0.673,
+      "coverage_raw": 0.69,
       "coverage_conformal": 0.786,
       "conformal_n": 42
     },
@@ -177,8 +177,8 @@
       "mae_weekday_mean4": 871.8,
       "mae_model": 849.1,
       "mase_model": 1.022,
-      "coverage_raw": 0.692,
-      "coverage_conformal": 0.929,
+      "coverage_raw": 0.786,
+      "coverage_conformal": 0.905,
       "conformal_n": 42
     },
     {
@@ -188,8 +188,8 @@
       "mae_weekday_mean4": 727.8,
       "mae_model": 616.2,
       "mase_model": 0.733,
-      "coverage_raw": 0.731,
-      "coverage_conformal": 0.929,
+      "coverage_raw": 0.762,
+      "coverage_conformal": 0.881,
       "conformal_n": 42
     },
     {
@@ -199,8 +199,8 @@
       "mae_weekday_mean4": 798.2,
       "mae_model": 760.4,
       "mase_model": 0.9,
-      "coverage_raw": 0.769,
-      "coverage_conformal": 0.762,
+      "coverage_raw": 0.714,
+      "coverage_conformal": 0.69,
       "conformal_n": 42
     },
     {
@@ -210,8 +210,8 @@
       "mae_weekday_mean4": 1206.3,
       "mae_model": 1094.1,
       "mase_model": 1.305,
-      "coverage_raw": 0.615,
-      "coverage_conformal": 0.857,
+      "coverage_raw": 0.667,
+      "coverage_conformal": 0.833,
       "conformal_n": 42
     }
   ],
@@ -219,10 +219,10 @@
     "nominal": 0.8,
     "coverage_raw_all": 0.673,
     "coverage_raw_same_folds": 0.701,
-    "coverage_conformal": 0.837,
+    "coverage_conformal": 0.81,
     "conformal_n": 294,
     "width_raw": 2301.0,
-    "width_conformal": 3429.0,
+    "width_conformal": 3128.0,
     "crossed_rows": 242,
     "rows": 364
   },
