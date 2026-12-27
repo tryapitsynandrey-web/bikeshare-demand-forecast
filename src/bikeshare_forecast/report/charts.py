@@ -7,9 +7,10 @@ from math import ceil, floor, log10
 
 from bikeshare_forecast.summary import Cost, FanPoint, Horizon
 
-# Okabe-Ito blue and vermillion; the third series is neutral slate. Every series is
-# also labelled in a legend and repeated in a table, so colour is never the only cue.
-BLUE, VERMILLION, SLATE = "#0072B2", "#D55E00", "#94a3b8"
+# CSS classes for the series; site.css maps them to Okabe-Ito blue and vermillion and a
+# neutral slate, with lighter variants in dark mode. Every series is also named in a
+# legend and repeated in a table, so colour is never the only cue.
+BLUE, VERMILLION, SLATE = "s1", "s2", "s3"
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,7 @@ class Bar:
     y: float
     w: float
     h: float
-    colour: str
+    series: str
     tip: str
 
 
@@ -52,7 +53,7 @@ def nice_max(value: float) -> float:
 
 def fmt(v: float, top: float) -> str:
     """Thousands as "k" when the axis reaches 10,000, so all ticks share one style."""
-    if top < 10_000:
+    if v == 0 or top < 10_000:
         return f"{v:,.0f}"
     return f"{v / 1e6:g}M" if top >= 1e6 else f"{v / 1000:g}k"
 
@@ -70,7 +71,7 @@ def grouped_bars(
     bar_w = slot * 0.72 / len(series)
     bars: list[Bar] = []
     for gi, group in enumerate(groups):
-        for si, (name, colour, vals) in enumerate(series):
+        for si, (name, css_class, vals) in enumerate(series):
             h = vals[gi] / top * height
             x = gi * slot + slot * 0.14 + si * bar_w
             bars.append(
@@ -79,7 +80,7 @@ def grouped_bars(
                     round(height - h, 1),
                     round(bar_w - 2, 1),
                     round(h, 1),
-                    colour,
+                    css_class,
                     f"{group} · {name}: {vals[gi]:,.0f}",
                 )
             )

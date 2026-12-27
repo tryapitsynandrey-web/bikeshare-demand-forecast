@@ -86,13 +86,13 @@
   <p>{{ facts.accuracy }}</p>
   <figure class="chart">
     {% call svg_chart(horizon, "horizon") %}
-    {% for b in horizon.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" fill="{{ b.colour }}"><title>{{ b.tip }}</title></rect>{% endfor %}
+    {% for b in horizon.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="{{ b.series }}"><title>{{ b.tip }}</title></rect>{% endfor %}
     {% endcall %}
     <figcaption>
       <ul class="legend">
-        <li><span class="swatch" style="background:{{ colours.slate }}"></span>Seasonal naive</li>
-        <li><span class="swatch" style="background:{{ colours.vermillion }}"></span>4-week weekday mean</li>
-        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Model P50</li>
+        <li><span class="swatch s3"></span>Seasonal naive</li>
+        <li><span class="swatch s2"></span>4-week weekday mean</li>
+        <li><span class="swatch s1"></span>Model P50</li>
       </ul>
     </figcaption>
   </figure>
@@ -117,14 +117,14 @@
   <figure class="chart">
     {% call svg_chart(fan, "fan") %}
     <path d="{{ fan.paths.band }}" class="band"/>
-    <path d="{{ fan.paths.median }}" fill="none" stroke="{{ colours.blue }}" stroke-width="2"/>
-    <path d="{{ fan.paths.actual }}" fill="none" stroke="{{ colours.vermillion }}" stroke-width="2" stroke-dasharray="5 3"/>
+    <path d="{{ fan.paths.median }}" class="line s1"/>
+    <path d="{{ fan.paths.actual }}" class="line s2 dash"/>
     {% endcall %}
     <figcaption>
       <ul class="legend">
-        <li><span class="swatch band-swatch"></span>P10-P90 forecast</li>
-        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Median forecast</li>
-        <li><span class="swatch dashed" style="border-color:{{ colours.vermillion }}"></span>Actual rentals</li>
+        <li><span class="swatch band-swatch"></span>P10-P90 forecast (raw)</li>
+        <li><span class="swatch s1"></span>Median forecast</li>
+        <li><span class="swatch dashed"></span>Actual rentals</li>
       </ul>
     </figcaption>
   </figure>
@@ -148,13 +148,13 @@
   <p>A shortage costs <em>r</em> units per rental and an idle slot costs 1. The cheapest daily plan is the <em>r</em>/(<em>r</em>+1) quantile of the forecast. When both costs are equal that is the median, so the two plans coincide. The cost at ratio <em>r</em> is (<em>r</em>+1) times the pinball loss at that quantile, so this table also compares quantile accuracy.</p>
   <figure class="chart">
     {% call svg_chart(cost, "cost") %}
-    {% for b in cost.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" fill="{{ b.colour }}"><title>{{ b.tip }}</title></rect>{% endfor %}
+    {% for b in cost.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="{{ b.series }}"><title>{{ b.tip }}</title></rect>{% endfor %}
     {% endcall %}
     <figcaption>
       <ul class="legend">
-        <li><span class="swatch" style="background:{{ colours.slate }}"></span>Copy last week</li>
-        <li><span class="swatch" style="background:{{ colours.vermillion }}"></span>Plan at the median</li>
-        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Plan at the cost quantile</li>
+        <li><span class="swatch s3"></span>Copy last week</li>
+        <li><span class="swatch s2"></span>Plan at the median</li>
+        <li><span class="swatch s1"></span>Plan at the cost quantile</li>
       </ul>
     </figcaption>
   </figure>

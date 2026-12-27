@@ -1,6 +1,7 @@
 :root {
   --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
   --line: #e2e8f0; --accent: #1b64be; --accent-soft: #e8f0fb; --band: rgba(0, 114, 178, 0.18);
+  --s1: #0072B2; --s2: #D55E00; --s3: #94a3b8;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
   --sans: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -10,6 +11,7 @@
   :root {
     --bg: #0b1120; --surface: #141c2f; --ink: #e5e9f0; --muted: #a7b1c2;
     --line: #26314a; --accent: #7cb4ff; --accent-soft: #1b2a44; --band: rgba(86, 180, 233, 0.22);
+    --s1: #56B4E9; --s2: #E69F00; --s3: #64748b;
     --shadow: none;
   }
 }
@@ -59,10 +61,14 @@ svg { width: 100%; height: auto; display: block; overflow: visible; }
 .axis { font: 12px var(--sans); fill: var(--muted); }
 .gridline { stroke: var(--line); }
 .band { fill: var(--band); stroke: none; }
+rect.s1 { fill: var(--s1); } rect.s2 { fill: var(--s2); } rect.s3 { fill: var(--s3); }
+.swatch.s1 { background: var(--s1); } .swatch.s2 { background: var(--s2); } .swatch.s3 { background: var(--s3); }
+.line { fill: none; stroke-width: 2; } .line.s1 { stroke: var(--s1); } .line.s2 { stroke: var(--s2); }
+.line.dash { stroke-dasharray: 5 3; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.875rem; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
 .band-swatch { background: var(--band); outline: 1px solid var(--line); }
-.swatch.dashed { height: 0; border-top: 3px dashed; border-radius: 0; vertical-align: 3px; }
+.swatch.dashed { height: 0; border-top: 3px dashed var(--s2); border-radius: 0; vertical-align: 3px; }
 ul.limits { padding-left: 20px; margin: 0; }
 ul.limits li { margin-bottom: 8px; max-width: 76ch; }
 .manifest { margin-top: 32px; font-size: 0.8rem; color: var(--muted); }

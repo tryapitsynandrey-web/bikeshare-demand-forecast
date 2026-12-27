@@ -87,7 +87,6 @@ def render_site(s: Summary, out: Path) -> Path:
         fan=charts.fan_chart(s.fan),
         horizon=charts.horizon_chart(s.horizons),
         cost=charts.cost_chart(s.costs),
-        colours={"blue": charts.BLUE, "vermillion": charts.VERMILLION, "slate": charts.SLATE},
         repo=REPO,
     )
     out.mkdir(parents=True, exist_ok=True)

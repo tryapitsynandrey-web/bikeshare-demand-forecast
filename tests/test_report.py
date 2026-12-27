@@ -73,4 +73,4 @@ def test_nice_max_is_at_least_the_value(value: float, top: float) -> None:
 
 def test_axis_labels_share_one_style() -> None:
     labels = [t.label for t in charts.y_axis(10_000, 200)]
-    assert labels == ["0k", "2.5k", "5k", "7.5k", "10k"]
+    assert labels == ["0", "2.5k", "5k", "7.5k", "10k"]
