@@ -1,0 +1,202 @@
+{% macro svg_chart(c, label_id) %}
+<svg viewBox="-56 -12 {{ c.width + 68 }} {{ c.height + 44 }}" role="img" aria-labelledby="{{ label_id }}-t {{ label_id }}-d">
+  <title id="{{ label_id }}-t">{{ c.title }}</title>
+  <desc id="{{ label_id }}-d">{{ c.desc }}</desc>
+  {% for t in c.y_ticks %}
+  <line class="gridline" x1="0" x2="{{ c.width }}" y1="{{ t.pos }}" y2="{{ t.pos }}"/>
+  <text class="axis" x="-8" y="{{ t.pos + 4 }}" text-anchor="end">{{ t.label }}</text>
+  {% endfor %}
+  {% for t in c.x_ticks %}
+  <text class="axis" x="{{ t.pos }}" y="{{ c.height + 20 }}" text-anchor="middle">{{ t.label }}</text>
+  {% endfor %}
+  {{ caller() }}
+</svg>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike-share demand forecasting: weekly capacity plan backtest</title>
+<meta name="description" content="Rolling-origin backtest of daily bike-share demand forecasts with quantile intervals and a cost-weighted rental-capacity plan, on UCI Bike Sharing data (Washington DC, 2011-2012).">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<header class="hero">
+  <p class="eyebrow">Demand forecasting · capacity planning</p>
+  <h1>Bike-share demand forecasting</h1>
+  <p class="lede">Every Saturday a planner sets next week's daily rental capacity. This page replays that decision on {{ s.manifest.folds }} weeks of 2012 Capital Bikeshare data: a gradient-boosted quantile forecast against two simple baselines, checked for interval coverage and for the cost of running short versus leaving capacity idle.</p>
+  <p class="note">Daily rentals are observed usage, not demand: on a day the system ran out of bikes, unmet demand is not in the data. Costs are illustrative. Plans are historical.</p>
+  <nav class="links" aria-label="Project links">
+    <a class="button primary" href="{{ repo }}">Source code</a>
+    <a class="button" href="{{ repo }}/blob/main/artefacts/forecasts.csv">All forecasts (CSV)</a>
+    <a class="button" href="#data">Data and audit</a>
+  </nav>
+</header>
+
+<section aria-labelledby="kpi-h">
+  <h2 id="kpi-h" class="visually-hidden">Key results</h2>
+  <div class="kpis">
+    <article class="tile">
+      <h3>Forecast error (MASE)</h3>
+      <p class="value">{{ "%.2f"|format(s.method("model").mase) }}</p>
+      <p class="sub">vs {{ "%.2f"|format(s.method("naive").mase) }} for last week's value; lower is better</p>
+    </article>
+    <article class="tile">
+      <h3>Mean absolute error</h3>
+      <p class="value">{{ s.method("model").mae|num }}</p>
+      <p class="sub">rentals a day; best baseline {{ [s.method("naive").mae, s.method("weekday_mean4").mae]|min|num }}</p>
+    </article>
+    <article class="tile">
+      <h3>P10-P90 coverage</h3>
+      <p class="value">{{ s.intervals.coverage_conformal|pct }}</p>
+      <p class="sub">after calibration, nominal {{ s.intervals.nominal|pct }}; raw {{ s.intervals.coverage_raw_same_folds|pct }}</p>
+    </article>
+    <article class="tile">
+      <h3>Cost vs median plan</h3>
+      <p class="value">&minus;{{ s.cost(s.headline_ratio).saving_vs_median|pct }}</p>
+      <p class="sub">at {{ s.headline_ratio }}:1 shortage-to-idle cost, simulated</p>
+    </article>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="plan-h">
+  <p class="eyebrow">Decision</p>
+  <h2 id="plan-h">The last weekly plan in the backtest</h2>
+  <p class="callout">{{ facts.decision }}</p>
+  <p class="note" id="cap1">Plan made on {{ s.manifest.last_cutoff }} for the following Sunday to Saturday, with what happened. Rentals per day.</p>
+  <div class="table-wrap">
+    <table aria-describedby="cap1">
+      <thead><tr><th scope="col">Day</th><th scope="col" class="num">P10</th><th scope="col" class="num">P50</th><th scope="col" class="num">Plan (P{{ "%.0f"|format(s.cost(s.headline_ratio).tau * 100) }})</th><th scope="col" class="num">P90</th><th scope="col" class="num">Last week</th><th scope="col" class="num">Actual</th></tr></thead>
+      <tbody>
+      {% for d in s.latest_week %}
+      <tr><th scope="row">{{ d.weekday }} {{ d.date[5:] }}</th><td class="num">{{ d.p10|num }}</td><td class="num">{{ d.p50|num }}</td><td class="num strong">{{ d.plan|num }}</td><td class="num">{{ d.p90|num }}</td><td class="num">{{ d.naive|num }}</td><td class="num">{{ d.actual|num }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">{{ facts.latest }}</p>
+</section>
+
+<section class="panel" aria-labelledby="acc-h">
+  <p class="eyebrow">Accuracy</p>
+  <h2 id="acc-h">Does the model beat simple rules?</h2>
+  <p>{{ facts.accuracy }}</p>
+  <figure class="chart">
+    {% call svg_chart(horizon, "horizon") %}
+    {% for b in horizon.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" fill="{{ b.colour }}"><title>{{ b.tip }}</title></rect>{% endfor %}
+    {% endcall %}
+    <figcaption>
+      <ul class="legend">
+        <li><span class="swatch" style="background:{{ colours.slate }}"></span>Seasonal naive</li>
+        <li><span class="swatch" style="background:{{ colours.vermillion }}"></span>4-week weekday mean</li>
+        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Model P50</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <p class="note" id="cap2">All methods over the same {{ s.manifest.forecast_days }} forecast days. MASE scales error by the in-sample error of last week's value, so 1.0 means "as good as the naive rule on its training data".</p>
+  <div class="table-wrap">
+    <table class="methods" aria-describedby="cap2">
+      <thead><tr><th scope="col">Method</th><th scope="col" class="num">MAE</th><th scope="col" class="num">MASE</th><th scope="col" class="num">Bias</th><th scope="col" class="num">MAE without disrupted days</th></tr></thead>
+      <tbody>
+      {% for m in s.methods %}
+      <tr{% if m.headline %} class="base"{% endif %}><th scope="row">{{ m.name }}</th><td class="num">{{ m.mae|num }}</td><td class="num">{{ "%.3f"|format(m.mase) }}</td><td class="num">{{ "%+.0f"|format(m.bias) }}</td><td class="num">{{ m.mae_excl_disrupted|num }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The hindsight benchmark feeds the model each day's observed weather, which no planner has a week ahead. It shows how much of the error is weather, not a target to beat.</p>
+</section>
+
+<section class="panel" aria-labelledby="int-h">
+  <p class="eyebrow">Uncertainty</p>
+  <h2 id="int-h">How honest are the intervals?</h2>
+  <p>{{ facts.intervals }}</p>
+  <figure class="chart">
+    {% call svg_chart(fan, "fan") %}
+    <path d="{{ fan.paths.band }}" class="band"/>
+    <path d="{{ fan.paths.median }}" fill="none" stroke="{{ colours.blue }}" stroke-width="2"/>
+    <path d="{{ fan.paths.actual }}" fill="none" stroke="{{ colours.vermillion }}" stroke-width="2" stroke-dasharray="5 3"/>
+    {% endcall %}
+    <figcaption>
+      <ul class="legend">
+        <li><span class="swatch band-swatch"></span>P10-P90 forecast</li>
+        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Median forecast</li>
+        <li><span class="swatch dashed" style="border-color:{{ colours.vermillion }}"></span>Actual rentals</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <p class="note" id="cap3">Share of days inside the P10-P90 interval, by forecast day. Calibrated intervals start after {{ s.manifest.conformal_warmup }} weeks of residuals.</p>
+  <div class="table-wrap">
+    <table aria-describedby="cap3">
+      <thead><tr><th scope="col">Day</th><th scope="col" class="num">Raw</th><th scope="col" class="num">Calibrated</th><th scope="col" class="num">Days</th></tr></thead>
+      <tbody>
+      {% for h in s.horizons %}
+      <tr><th scope="row">{{ h.weekday }} (h{{ h.h }})</th><td class="num">{{ h.coverage_raw|pct }}</td><td class="num">{{ h.coverage_conformal|pct }}</td><td class="num">{{ h.conformal_n }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Quantiles are fitted separately and crossed on {{ s.intervals.crossed_rows }} of {{ s.intervals.rows }} forecast days; they are sorted before use. No coverage guarantee is claimed: demand grew {{ s.audit.growth_2012_vs_2011|pct }} year on year, so past errors are not a perfect guide.</p>
+</section>
+
+<section class="panel" aria-labelledby="cost-h">
+  <p class="eyebrow">Cost</p>
+  <h2 id="cost-h">What the forecast is worth to the plan</h2>
+  <p>A shortage costs <em>r</em> units per rental and an idle slot costs 1. The cheapest daily plan is the <em>r</em>/(<em>r</em>+1) quantile of the forecast. When both costs are equal that is the median, so the two plans coincide. The cost at ratio <em>r</em> is (<em>r</em>+1) times the pinball loss at that quantile, so this table also compares quantile accuracy.</p>
+  <figure class="chart">
+    {% call svg_chart(cost, "cost") %}
+    {% for b in cost.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" fill="{{ b.colour }}"><title>{{ b.tip }}</title></rect>{% endfor %}
+    {% endcall %}
+    <figcaption>
+      <ul class="legend">
+        <li><span class="swatch" style="background:{{ colours.slate }}"></span>Copy last week</li>
+        <li><span class="swatch" style="background:{{ colours.vermillion }}"></span>Plan at the median</li>
+        <li><span class="swatch" style="background:{{ colours.blue }}"></span>Plan at the cost quantile</li>
+      </ul>
+    </figcaption>
+  </figure>
+  <p class="note" id="cap4">Total simulated cost over {{ s.manifest.forecast_days }} days, cost units.</p>
+  <div class="table-wrap">
+    <table aria-describedby="cap4">
+      <thead><tr><th scope="col">Short : idle</th><th scope="col" class="num">Plan at</th><th scope="col" class="num">Quantile plan</th><th scope="col" class="num">Median plan</th><th scope="col" class="num">Copy last week</th><th scope="col" class="num">Saving vs median</th><th scope="col" class="num">Saving vs copy</th></tr></thead>
+      <tbody>
+      {% for c in s.costs %}
+      <tr{% if c.ratio == s.headline_ratio %} class="base"{% endif %}><th scope="row">{{ c.ratio }}:1</th><td class="num">P{{ "%.0f"|format(c.tau * 100) }}</td><td class="num">{{ c.quantile_plan|num }}</td><td class="num">{{ c.median_plan|num }}</td><td class="num">{{ c.naive_plan|num }}</td><td class="num">{{ c.saving_vs_median|pct }}</td><td class="num">{{ c.saving_vs_naive|pct }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" id="data" aria-labelledby="data-h">
+  <p class="eyebrow">Data</p>
+  <h2 id="data-h">Data and audit</h2>
+  <ul class="limits">
+    <li><a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">UCI Bike Sharing</a> (Fanaee-T, 2013), CC BY 4.0: {{ s.audit.days }} days from {{ s.audit.first_day }} to {{ s.audit.last_day }}, built from Capital Bikeshare trip data for Washington DC. Pinned by sha256.</li>
+    <li>Every daily total equals the sum of its hourly rows ({{ s.audit.days_matching_hourly_sum }} of {{ s.audit.days }} days). {{ s.audit.missing_hours }} hours are absent across {{ s.audit.days_with_missing_hours }} days; they are counted, not filled.</li>
+    <li>Disrupted days (at least {{ s.manifest.disrupted_min_missing_hours }} hours missing): {% for d, n in s.audit.disrupted_days.items() %}{{ d }} ({{ n }} h){% if not loop.last %}, {% endif %}{% endfor %}. They stay in the backtest; the accuracy table also shows error without them.</li>
+    <li>The season codes in the data follow calendar quarters starting in winter (January is 1, July is 3), not the "1 = spring" in the dataset readme.</li>
+    <li>Rentals: {% for y, n in s.audit.rentals_by_year.items() %}{{ y }} {{ n|num }}{% if not loop.last %}, {% endif %}{% endfor %}. The model predicts each day as a ratio to the median of the 28 days before the plan, so it does not have to extrapolate that growth.</li>
+  </ul>
+</section>
+
+<section class="panel" aria-labelledby="lim-h">
+  <p class="eyebrow">Limits</p>
+  <h2 id="lim-h">What this does not show</h2>
+  <ul class="limits">
+    <li>One city, two years, daily totals. No station-level rebalancing, no hourly staffing.</li>
+    <li>Rentals are censored by availability; a real plan would need stock-out records.</li>
+    <li>The cost ratio is an assumption; the table shows how the plan changes across ratios 1:1 to 5:1.</li>
+    <li>Model settings were fixed before the backtest and not tuned, so the numbers are not the best this model could reach, but they are not fitted to the test weeks either.</li>
+  </ul>
+</section>
+
+<footer class="manifest">
+  <p>Generated from <code>artefacts/summary.json</code>: {{ s.manifest.folds }} cutoffs from {{ s.manifest.first_cutoff }} to {{ s.manifest.last_cutoff }}, dataset sha256 <code>{{ s.manifest.dataset_sha256[:12] }}</code>. Data: Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894, licensed CC BY 4.0; transformed into weekly forecasts by this project.</p>
+</footer>
+</main>
+</body>
+</html>
